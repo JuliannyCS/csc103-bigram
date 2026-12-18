@@ -22,3 +22,46 @@ string BigramModel::cleanWord(const string& word) const {
 
     return result;
 }
+
+
+// Adds 1 to the number of times "second" came right after "first".
+void BigramModel::addBigram(const string& first, const string& second) {
+    bigrams[first][second]++;
+}
+
+// Reads the training file word by word and counts every bigram.
+// Returns false if the file can't be opened or has no words.
+bool BigramModel::train(const string& filename) {
+    ifstream file(filename);
+    if (!file) {
+        return false;
+    }
+
+    // Start fresh in case train is called more than once
+    bigrams.clear();
+    totalWords = 0;
+
+    string raw;
+    string previous = "";
+
+    while (file >> raw) {
+        string word = cleanWord(raw);
+
+        // Skip things with no letters, like "--"
+        if (word.empty()) {
+            continue;
+        }
+
+        totalWords++;
+
+        // Every word except the first one forms a pair with the word before it
+        if (previous != "") {
+            addBigram(previous, word);
+        }
+        previous = word;
+    }
+
+    file.close();
+    return totalWords > 0;
+}
+
