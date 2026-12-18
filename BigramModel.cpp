@@ -75,7 +75,7 @@ bool BigramModel::train(const string& filename) {
 vector<string> BigramModel::getNextWords(const string& word) const {
     vector<string> nextWords;
 
-    auto it = bigrams.find(word);
+    auto it = bigrams.find(word); // idea from Claude.ai: find instead of [] so the map isn't changed
     if (it == bigrams.end()) {
         return nextWords;
     }
@@ -128,7 +128,7 @@ bool BigramModel::hasWord(const string& word) const {
 
     // The last word of the text only shows up as a "next" word
     for (const auto& entry : bigrams) {
-        if (entry.second.count(word) > 0) {
+        if (entry.second.count(word) > 0) {   // Claude.ai suggested me also checking the inner maps, since the last word only appears there
             return true;
         }
     }
