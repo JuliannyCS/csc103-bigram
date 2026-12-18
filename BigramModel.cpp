@@ -65,3 +65,84 @@ bool BigramModel::train(const string& filename) {
     return totalWords > 0;
 }
 
+// Returns every word that came right after "word" (each listed once).
+// Returns an empty vector if "word" was never followed by anything.
+vector<string> BigramModel::getNextWords(const string& word) const {
+    vector<string> nextWords;
+
+    auto it = bigrams.find(word);
+    if (it == bigrams.end()) {
+        return nextWords;
+    }
+
+    for (const auto& pair : it->second) {
+        nextWords.push_back(pair.first);
+    }
+
+    return nextWords;
+}
+
+// Picks a random next word. Words that appeared more often
+// after "word" have a higher chance of being picked.
+// Returns "" if "word" has no next words.
+string BigramModel::pickNextWord(const string& word) const {
+    auto it = bigrams.find(word);
+    if (it == bigrams.end()) {
+        return "";
+    }
+
+    // Add up how many times any word came after "word"
+    int total = 0;
+    for (const auto& pair : it->second) {
+        total += pair.second;
+    }
+
+    // Pick a random number from 0 to total - 1
+    int target = rand() % total;
+
+    // Go through the words until we reach that number
+    for (const auto& pair : it->second) {
+        if (target < pair.second) {
+            return pair.first;
+        }
+        target -= pair.second;
+    }
+
+    return "";  // should never reach this line
+}
+
+// Returns true if "word" appears anywhere in the training text.
+bool BigramModel::hasWord(const string& word) const {
+    if (bigrams.count(word) > 0) {
+        return true;
+    }
+
+    // The last word of the text only shows up as a "next" word
+    for (const auto& entry : bigrams) {
+        if (entry.second.count(word) > 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Returns how many times "second" came right after "first".
+int BigramModel::getBigramCount(const string& first, const string& second) const {
+    auto it = bigrams.find(first);
+    if (it == bigrams.end()) {
+        return 0;
+    }
+
+    auto inner = it->second.find(second);
+    if (inner == it->second.end()) {
+        return 0;
+    }
+
+    return inner->second;
+}
+
+// Returns the total number of words read during training.
+int BigramModel::getTotalWords() const {
+    return totalWords;
+}
