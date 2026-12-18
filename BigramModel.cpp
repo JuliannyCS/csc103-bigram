@@ -1,5 +1,10 @@
 // BigramModel.cpp
-// Part 1: training the model, counting bigrams, and picking next words.
+// CSC 10300 Final Project - Julianny Castillo & Luis Pineda
+// Part 1 (Julianny): training the model, counting bigrams, and picking next words.
+//
+// Training text (training.txt):
+//   Lewis Carroll, "Alice's Adventures in Wonderland," Chapters I-II.
+//   Project Gutenberg, https://www.gutenberg.org/ebooks/11
 
 #include "BigramModel.h"
 #include <fstream>   // reading the training file
@@ -84,6 +89,8 @@ vector<string> BigramModel::getNextWords(const string& word) const {
 
 // Picks a random next word. Words that appeared more often
 // after "word" have a higher chance of being picked.
+// Uses a linear search: goes through the possible next words one by one,
+// subtracting each count, until it finds where the random number lands.
 // Returns "" if "word" has no next words.
 string BigramModel::pickNextWord(const string& word) const {
     auto it = bigrams.find(word);
@@ -112,6 +119,8 @@ string BigramModel::pickNextWord(const string& word) const {
 }
 
 // Returns true if "word" appears anywhere in the training text.
+// Uses a linear search through every entry in the map, because the
+// last word of the text only shows up as a "next" word.
 bool BigramModel::hasWord(const string& word) const {
     if (bigrams.count(word) > 0) {
         return true;
