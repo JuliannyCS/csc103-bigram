@@ -48,22 +48,28 @@ string getStartingWord(const BigramModel& model) {
     return "";
 }
 
+
 string generateText(const BigramModel& model, string word) {
-    // Count the user's starting word as word 1.
+    // Keep the user's starting word.
     string start = word;
     string text = word;
 
-    for (int count = 1; count < 50; ++count) {
+    // Generate 50 additional words after the starting word.
+    for (int count = 0; count < 50; ++count) {
         string next = model.pickNextWord(word);
-        // Start a new sequence if the current word has no successor.
+
+        // Restart if the current word has no successor.
         if (next.empty()) {
             next = start;
         }
+
         text += " " + next;
         word = next;
     }
+
     return text;
 }
+
 
 void displayText(const string& text) {
     cout << "\nGenerated text:\n" << text << endl;
